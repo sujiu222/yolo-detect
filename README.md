@@ -2,43 +2,85 @@
 
 基于 YOLOv8 的全栈目标检测平台，支持图片检测、视频检测和摄像头实时检测。
 
-## 技术栈
+![登录页](https://img.shields.io/badge/Node.js-18%2B-green) ![Python](https://img.shields.io/badge/Python-3.8%2B-blue)
 
-- **前端**：React + Vite + Tailwind CSS + React Router
-- **后端**：Node.js + Express + Multer + JWT + WebSocket
-- **推理**：Python 3 + Ultralytics (YOLOv8)
+## 功能
+
+- 🖼️ **图片检测**：上传图片，输出标注结果图和目标列表
+- 🎬 **视频检测**：上传视频，逐帧检测，实时进度条
+- 📷 **摄像头检测**：调用本地摄像头，实时推流检测（左右对比画面）
+- 🔐 **用户认证**：JWT 登录注册，演示账号开箱即用
+
+## 环境要求
+
+| 依赖 | 版本 | 检查命令 |
+|------|------|----------|
+| Node.js | 18+ | `node -v` |
+| Python | 3.8+ | `python3 --version` |
+| pip | 任意 | `pip3 --version` |
 
 ## 快速启动
 
-### 1. 安装 Python 依赖
+### 第一步：克隆项目
 
 ```bash
-pip install ultralytics opencv-python
+git clone https://github.com/sujiu222/yolo-detect.git
+cd yolo-detect
 ```
 
-### 2. 启动后端
+### 第二步：安装 Python 依赖
+
+```bash
+pip3 install ultralytics opencv-python
+```
+
+> 首次运行会自动下载 YOLOv8 模型权重（约 6MB），需要访问 GitHub，国内可能较慢。
+
+### 第三步：启动后端
 
 ```bash
 cd backend
 npm install
 npm run dev
-# 服务运行在 http://localhost:3001
 ```
 
-### 3. 启动前端
+后端启动后监听 **http://localhost:3001**，看到 `🚀 后端服务启动` 即成功。
+
+### 第四步：启动前端（新开一个终端）
 
 ```bash
 cd frontend
 npm install
 npm run dev
-# 服务运行在 http://localhost:5173
 ```
 
-### 演示账号
+前端启动后访问 **http://localhost:5173**
+
+### 第五步：登录使用
+
+打开浏览器访问 http://localhost:5173，使用演示账号登录：
 
 ```
 用户名: demo
 密码:   demo123
+```
+
+## 目录结构
+
+```
+yolo-detect/
+├── backend/              # Node.js 后端
+│   └── src/
+│       ├── index.js      # 服务入口
+│       ├── middleware/   # JWT 认证
+│       ├── routes/       # API 路由
+│       └── python/       # Python 推理脚本
+└── frontend/             # React 前端
+    └── src/
+        ├── pages/        # 页面组件
+        ├── components/   # 公共组件
+        ├── api/          # axios 封装
+        └── hooks/        # 自定义 Hook
 ```
 
 ## API 接口
@@ -53,16 +95,35 @@ npm run dev
 
 ## 支持模型
 
-| 模型 | 说明 |
-|------|------|
-| yolov8n | Nano，最快，推荐实时场景 |
-| yolov8s | Small，速度与精度均衡 |
-| yolov8m | Medium，精度更高 |
-| yolo11n | YOLOv11 Nano，新一代 |
+| 模型 | 速度 | 精度 | 推荐场景 |
+|------|------|------|----------|
+| yolov8n | ⚡⚡⚡ | ★★☆ | 实时摄像头 |
+| yolov8s | ⚡⚡☆ | ★★★ | 均衡使用 |
+| yolov8m | ⚡☆☆ | ★★★★ | 高精度图片 |
+| yolo11n | ⚡⚡⚡ | ★★★ | 新一代推荐 |
+
+## 常见问题
+
+**Q: `pip3` 命令不存在？**
+```bash
+python3 -m pip install ultralytics opencv-python
+```
+
+**Q: 图片/视频检测失败？**
+确认 Python 依赖已正确安装：
+```bash
+python3 -c "import ultralytics, cv2; print('OK')"
+```
+
+**Q: 摄像头检测没有标注画面？**
+摄像头检测需要在 `localhost` 或 HTTPS 环境下运行，直接访问 http://localhost:5173 即可。
+
+**Q: 下载模型权重很慢？**
+首次运行会从 GitHub 下载约 6MB 的模型文件，可以手动下载后放到项目根目录：
+- [yolov8n.pt](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n.pt)
 
 ## 注意事项
 
-1. Python 需要 3.8+，首次运行自动下载 YOLOv8 权重（nano 约 6MB）
-2. 视频检测较慢，推荐使用 yolov8n
-3. 摄像头检测需要 HTTPS 或 localhost 环境
-4. 用户数据存储在内存中，服务重启后清空（演示用）
+- 用户数据存储在内存中，服务重启后清空（演示用途）
+- 视频检测耗时较长，推荐使用 yolov8n 模型
+- 生产环境请修改 `JWT_SECRET` 环境变量
