@@ -17,7 +17,7 @@
 |------|------|----------|
 | Node.js | 18+ | `node -v` |
 | Python | 3.8+ | `python3 --version` |
-| pip | 任意 | `pip3 --version` |
+| uv | 任意 | `uv --version` |
 
 ## 快速启动
 
@@ -28,10 +28,48 @@ git clone https://github.com/sujiu222/yolo-detect.git
 cd yolo-detect
 ```
 
-### 第二步：安装 Python 依赖
+### 第二步：安装 uv（Python 包管理器）
 
+uv 是高性能的 Python 包管理工具，用于创建隔离的虚拟环境，避免污染系统 Python。
+
+**macOS / Linux：**
 ```bash
-pip3 install ultralytics opencv-python
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+安装完成后重启终端，或执行 `source ~/.zshrc`（zsh）/ `source ~/.bashrc`（bash）。
+
+**Windows（PowerShell）：**
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+安装完成后重启终端。
+
+验证安装：
+```bash
+uv --version
+```
+
+### 第三步：初始化 Python 虚拟环境
+
+在项目根目录执行：
+
+**macOS / Linux：**
+```bash
+uv venv .venv --python 3.11
+source .venv/bin/activate
+uv pip install ultralytics opencv-python numpy -i https://pypi.tuna.tsinghua.edu.cn/simple
+```
+
+**Windows（PowerShell）：**
+```powershell
+uv venv .venv --python 3.11
+.venv\Scripts\activate
+uv pip install ultralytics opencv-python numpy -i https://pypi.tuna.tsinghua.edu.cn/simple
+```
+
+验证安装：
+```bash
+python -c "from ultralytics import YOLO; print('Python 环境 OK')"
 ```
 
 > 首次运行会自动下载 YOLOv8 模型权重（约 6MB），需要访问 GitHub，国内可能较慢。
